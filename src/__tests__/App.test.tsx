@@ -6,7 +6,7 @@ import App from '../App';
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation((query: string) => ({
-    matches: false,
+    matches: query === '(min-width: 1024px)' ? true : false,
     media: query,
     onchange: null,
     addListener: vi.fn(),
@@ -48,6 +48,7 @@ describe('algo lab UI', () => {
 
   it('switches topics, algorithm chips, and Text / Pseudocode / C++ tabs cleanly', () => {
     render(<App />);
+    // Topics are on desktop nav (hidden class won't affect jsdom renders)
     fireEvent.click(screen.getByRole('button', { name: 'Linked Lists' }));
     // Array-Realised Traversal has plain-English PDF notes -> displays Text + C++ tabs
     expect(screen.getByRole('button', { name: 'Text' })).toBeTruthy();
@@ -57,7 +58,7 @@ describe('algo lab UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /SLL Delete at Pos/ }));
     expect(screen.getByRole('heading', { name: 'SLL Delete at Pos' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pseudocode' })).toBeTruthy();
-    expect(screen.getByText('L3')).toBeTruthy();
+    expect(screen.getAllByText('L3').length).toBeGreaterThanOrEqual(1);
     const activeItems = document.querySelectorAll('li[aria-current="step"]');
     expect(activeItems.length).toBe(1);
 

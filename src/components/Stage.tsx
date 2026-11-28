@@ -51,13 +51,13 @@ export function Stage({
       className="flex flex-col justify-between overflow-hidden rounded-[20px] border border-[#1b1b1d] bg-[#070708]"
     >
       {/* Top header: Title + Source + Presets + Accessible Legend */}
-      <div className="flex flex-col gap-3 border-b border-[#1b1b1d] px-4 py-3.5 sm:px-6">
+      <div className="flex flex-col gap-2 border-b border-[#1b1b1d] px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-2.5">
-            <h1 className="font-display text-lg font-semibold tracking-[-0.025em] text-[#ededed] sm:text-xl">
+            <h1 className="font-display text-base font-semibold tracking-[-0.025em] text-[#ededed] sm:text-xl">
               {algorithm.name}
             </h1>
-            <span className="font-mono text-xs text-[#8b8b93]">{algorithm.sourceRef}</span>
+            <span className="hidden font-mono text-xs text-[#8b8b93] sm:inline">{algorithm.sourceRef}</span>
           </div>
 
           {algorithm.presets.length > 1 && (
@@ -84,8 +84,8 @@ export function Stage({
           )}
         </div>
 
-        {/* Shape + Color state legend */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[#a1a1aa]">
+        {/* Shape + Color state legend — hidden on mobile */}
+        <div className="hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[#a1a1aa]">
           <span className="inline-flex items-center gap-1.5">
             <span className="text-[#38d9ff]" aria-hidden="true">◇</span>
             Check / Compare
@@ -106,24 +106,24 @@ export function Stage({
       </div>
 
       {/* Center Canvas */}
-      <div className="flex min-h-[230px] flex-1 items-center justify-center px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex min-h-[180px] flex-1 items-center justify-center px-2 py-3 sm:min-h-[230px] sm:px-6 sm:py-5">
         {renderDiagram()}
       </div>
 
       {/* Bottom: Large Step Counter + Operation Badge + One-Sentence Explanation */}
-      <div className="flex flex-col gap-2.5 border-t border-[#1b1b1d] bg-[#070708] px-4 py-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-1.5 border-t border-[#1b1b1d] bg-[#070708] px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-baseline gap-2">
-            <span className="font-display text-2xl font-bold tracking-[-0.03em] text-[#ededed] tabular-nums sm:text-3xl">
+            <span className="font-display text-xl font-bold tracking-[-0.03em] text-[#ededed] tabular-nums sm:text-3xl">
               Step {String(step.stepIndex + 1).padStart(2, '0')}
             </span>
-            <span className="font-mono text-sm text-[#8b8b93] tabular-nums">
+            <span className="font-mono text-xs text-[#8b8b93] tabular-nums sm:text-sm">
               / {String(totalSteps).padStart(2, '0')}
             </span>
           </div>
 
           <span
-            className="inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-1 font-mono text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-[12px] border px-2.5 py-0.5 font-mono text-[11px] font-semibold sm:px-3 sm:py-1 sm:text-xs"
             style={{
               backgroundColor: opMeta.bgSolid,
               borderColor: opMeta.borderSolid,
@@ -137,7 +137,7 @@ export function Stage({
 
         <p
           aria-live="polite"
-          className="text-[15px] leading-relaxed text-[#ededed] sm:text-base"
+          className="text-sm leading-relaxed text-[#ededed] sm:text-base"
         >
           {step.explanation}
         </p>

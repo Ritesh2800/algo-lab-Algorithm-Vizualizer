@@ -19,6 +19,23 @@ function resolveCodeLanguage(algo: AlgorithmDefinition, preferred: CodeLanguage)
   return 'cpp';
 }
 
+/** Returns the currently-highlighted code line text for inline mobile display */
+function getActiveLineText(
+  algo: AlgorithmDefinition,
+  language: CodeLanguage,
+  pseudoLine: number,
+  cppLine: number,
+  textLine?: number,
+): string {
+  const lines =
+    language === 'text' ? (algo.textCode ?? []) : language === 'pseudo' ? algo.pseudocode : algo.cppCode;
+  const lineNum =
+    language === 'text' ? (textLine ?? 1) : language === 'pseudo' ? pseudoLine : cppLine;
+  const idx = lineNum - 1;
+  if (idx >= 0 && idx < lines.length) return lines[idx];
+  return '';
+}
+
 export function App() {
   const [activeTopic, setActiveTopic] = useState<TopicId>('sorting');
   const topicAlgorithms = useMemo(() => getAlgorithmsByTopic(activeTopic), [activeTopic]);
@@ -154,6 +171,21 @@ export function App() {
 
   const effectiveLanguage = resolveCodeLanguage(activeAlgorithm, codeLanguage);
 
+  const activeLineNum =
+    effectiveLanguage === 'text'
+      ? (currentStep.textLine ?? 1)
+      : effectiveLanguage === 'pseudo'
+        ? currentStep.pseudoLine
+        : currentStep.cppLine;
+
+  const activeLineText = getActiveLineText(
+    activeAlgorithm,
+    effectiveLanguage,
+    currentStep.pseudoLine,
+    currentStep.cppLine,
+    currentStep.textLine,
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh w-full flex-col bg-black text-[#ededed]">
@@ -166,7 +198,7 @@ export function App() {
           onSelectAlgorithm={handleSelectAlgorithm}
         />
 
-        <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-5 lg:grid-cols-12 lg:px-8">
+        <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-3 px-3 py-3 sm:gap-5 sm:px-6 sm:py-5 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
             <Stage
               algorithm={activeAlgorithm}
@@ -177,7 +209,24 @@ export function App() {
             />
           </div>
 
-          <div className="lg:col-span-5">
+          {/* Mobile: inline active code line strip (visible < lg) */}
+          <div
+            aria-label="Current code line"
+            className="flex items-center gap-2.5 rounded-[14px] border border-[#1b1b1d] bg-[#070708] px-3 py-2 lg:hidden"
+          >
+            <span className="shrink-0 rounded-[6px] bg-[#22100a] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#ff5a1f] tabular-nums">
+              L{activeLineNum}
+            </span>
+            <span className="shrink-0 rounded-[6px] border border-[#1b1b1d] bg-[#0b0b0d] px-1.5 py-0.5 font-mono text-[10px] text-[#8b8b93] uppercase">
+              {effectiveLanguage === 'text' ? 'Text' : effectiveLanguage === 'pseudo' ? 'Pseudo' : 'C++'}
+            </span>
+            <code className="line-clamp-2 min-w-0 flex-1 font-mono text-xs leading-snug text-[#ededed]">
+              {activeLineText || '\u00A0'}
+            </code>
+          </div>
+
+          {/* Desktop: full code panel (hidden on mobile) */}
+          <div className="hidden lg:block lg:col-span-5">
             <CodePanel
               textCode={activeAlgorithm.textCode}
               pseudocode={activeAlgorithm.pseudocode}

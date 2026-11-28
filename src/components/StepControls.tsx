@@ -37,18 +37,21 @@ export function StepControls({
   return (
     <footer
       aria-label="Playback and step controls"
-      className="sticky bottom-0 z-30 mx-auto w-full max-w-[1440px] bg-black px-4 pt-1 pb-3 sm:px-6 lg:static lg:bg-transparent lg:px-8 lg:pt-0 lg:pb-6"
+      className="sticky bottom-0 z-30 mx-auto w-full max-w-[1440px] bg-black px-3 pt-1 pb-2 sm:px-6 sm:pb-3 lg:static lg:bg-transparent lg:px-8 lg:pt-0 lg:pb-6"
     >
-      <div className="flex flex-col gap-2.5 rounded-[20px] border border-[#1b1b1d] bg-[#070708] p-3 sm:gap-3 sm:p-4">
-        <StepTrace
-          steps={steps}
-          currentStepIndex={currentStepIndex}
-          onSelectStep={onSelectStep}
-        />
+      <div className="flex flex-col gap-2 rounded-[20px] border border-[#1b1b1d] bg-[#070708] p-2.5 sm:gap-3 sm:p-4">
+        {/* StepTrace — hidden on small screens to save space */}
+        <div className="hidden sm:block">
+          <StepTrace
+            steps={steps}
+            currentStepIndex={currentStepIndex}
+            onSelectStep={onSelectStep}
+          />
+        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Primary and stepping transport controls */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={onReset}
@@ -64,10 +67,10 @@ export function StepControls({
               onClick={onPrev}
               disabled={atStart}
               aria-label="Previous step"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[12px] border border-[#1b1b1d] bg-[#0e0e11] px-2.5 py-2 text-sm font-medium text-[#ededed] transition-colors duration-150 hover:border-[#2c2c31] hover:bg-[#16161b] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3.5"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[12px] border border-[#1b1b1d] bg-[#0e0e11] px-2 py-2 text-sm font-medium text-[#ededed] transition-colors duration-150 hover:border-[#2c2c31] hover:bg-[#16161b] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3.5"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back</span>
+              <span className="hidden sm:inline">Back</span>
             </button>
 
             <button
@@ -75,9 +78,9 @@ export function StepControls({
               onClick={onNext}
               disabled={atEnd}
               aria-label="Next step"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[12px] bg-[#ff5a1f] px-3.5 py-2 text-sm font-semibold text-black transition-colors duration-150 hover:bg-[#ff7340] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:gap-1.5 sm:px-5"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[12px] bg-[#ff5a1f] px-3 py-2 text-sm font-semibold text-black transition-colors duration-150 hover:bg-[#ff7340] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:gap-1.5 sm:px-5"
             >
-              <span>Next step</span>
+              <span>Next</span>
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
@@ -86,7 +89,7 @@ export function StepControls({
               onClick={onTogglePlay}
               aria-pressed={isPlaying}
               aria-label={isPlaying ? 'Pause auto play' : 'Start auto play'}
-              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[12px] border px-2.5 py-2 text-sm font-medium transition-colors duration-150 active:scale-[0.97] sm:px-3.5 ${
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[12px] border px-2 py-2 text-sm font-medium transition-colors duration-150 active:scale-[0.97] sm:px-3.5 ${
                 isPlaying
                   ? 'border-[#38d9ff] bg-[#081f28] text-[#38d9ff]'
                   : 'border-[#1b1b1d] bg-[#0e0e11] text-[#ededed] hover:border-[#2c2c31] hover:bg-[#16161b]'
@@ -110,7 +113,7 @@ export function StepControls({
             <div
               role="group"
               aria-label="Auto play speed"
-              className="inline-flex items-center rounded-[12px] border border-[#1b1b1d] bg-[#0b0b0d] p-0.5"
+              className="hidden sm:inline-flex items-center rounded-[12px] border border-[#1b1b1d] bg-[#0b0b0d] p-0.5"
             >
               {SPEED_OPTIONS.map((spd) => {
                 const active = spd === speed;
