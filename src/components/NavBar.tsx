@@ -99,7 +99,7 @@ export function NavBar({
                 onClick={handleToggleMenu}
                 aria-expanded={menuOpen}
                 aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[12px] border border-[#1b1b1d] bg-[#0e0e11] text-[#ededed] transition-colors duration-150 hover:bg-[#16161b] active:scale-[0.97]"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[12px] bg-transparent text-[#ededed] transition-transform duration-150 hover:text-white active:scale-[0.95]"
               >
                 {menuOpen ? (
                   <X className="h-5 w-5" aria-hidden="true" />

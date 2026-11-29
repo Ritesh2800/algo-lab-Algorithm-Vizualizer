@@ -131,4 +131,23 @@ describe('All PDF Algorithms Trace Validation', () => {
       }
     }
   });
+
+  it('includes full QuickSort + Partition code and steps through both functions in quick-sort', () => {
+    const qs = ALL_ALGORITHMS.find((a) => a.id === 'quick-sort')!;
+    expect(qs.pseudocode.some((l) => l.includes('QuickSort(A, p, r)'))).toBe(true);
+    expect(qs.pseudocode.some((l) => l.includes('Partition(A, p, r)'))).toBe(true);
+    expect(qs.cppCode.some((l) => l.includes('int partition('))).toBe(true);
+    expect(qs.cppCode.some((l) => l.includes('void quickSort('))).toBe(true);
+
+    const steps = qs.buildSteps('slide');
+    const visitedPseudoLines = new Set(steps.map((s) => s.pseudoLine));
+    expect(visitedPseudoLines.has(3)).toBe(true);  // q = Partition(A, p, r)
+    expect(visitedPseudoLines.has(4)).toBe(true);  // QuickSort(A, p, q - 1)
+    expect(visitedPseudoLines.has(5)).toBe(true);  // QuickSort(A, q + 1, r)
+    expect(visitedPseudoLines.has(9)).toBe(true);  // i = p - 1
+    expect(visitedPseudoLines.has(11)).toBe(true); // if A[j] <= x
+    expect(visitedPseudoLines.has(13)).toBe(true); // exchange A[i] with A[j]
+    expect(visitedPseudoLines.has(14)).toBe(true); // exchange A[i + 1] with A[r]
+    expect(visitedPseudoLines.has(15)).toBe(true); // return i + 1
+  });
 });

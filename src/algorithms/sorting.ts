@@ -1139,15 +1139,38 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
     id: 'quick-sort',
     topic: 'sorting',
     name: 'Quick Sort',
-    sourceRef: 'Attached Notes • QuickSort(A, p, r)',
+    sourceRef: 'Attached Notes • QuickSort(A, p, r) + Partition(A, p, r)',
     pseudocode: [
       'QuickSort(A, p, r)',
       '1. if p < r',
       '2.     q = Partition(A, p, r)',
       '3.     QuickSort(A, p, q - 1)',
       '4.     QuickSort(A, q + 1, r)',
+      '',
+      'Partition(A, p, r)',
+      '1. x = A[r]',
+      '2. i = p - 1',
+      '3. for j = p to r - 1',
+      '4.     if A[j] <= x',
+      '5.         i = i + 1',
+      '6.         exchange A[i] with A[j]',
+      '7. exchange A[i + 1] with A[r]',
+      '8. return i + 1',
     ],
     cppCode: [
+      'int partition(int A[], int p, int r) {',
+      '  int x = A[r];',
+      '  int i = p - 1;',
+      '  for (int j = p; j <= r - 1; j++) {',
+      '    if (A[j] <= x) {',
+      '      i = i + 1;',
+      '      swap(A[i], A[j]);',
+      '    }',
+      '  }',
+      '  swap(A[i + 1], A[r]);',
+      '  return i + 1;',
+      '}',
+      '',
       'void quickSort(int A[], int p, int r) {',
       '  if (p < r) {',
       '    int q = partition(A, p, r);',
@@ -1174,6 +1197,17 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
         return { ...s, ...extra };
       };
 
+      const getPartitionBrackets = (lo: number, curI: number, curJ: number) => {
+        const res = [];
+        if (curI >= lo) {
+          res.push({ start: lo, end: curI, label: '<= x', role: 'settled' as const });
+        }
+        if (curJ - 1 > curI) {
+          res.push({ start: curI + 1, end: curJ - 1, label: '> x', role: 'swap' as const });
+        }
+        return res;
+      };
+
       function qs(p: number, r: number) {
         if (p > r) return;
         if (p === r) {
@@ -1181,7 +1215,7 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
           makeBarStep(steps, {
             op: 'settled',
             pseudoLine: 2,
-            cppLine: 2,
+            cppLine: 15,
             explanation: `Single element at index ${p} (${arr[p].value}): p < r is false, settled.`,
             watch: { p, r, settled: arr[p].value },
             arr,
@@ -1190,14 +1224,31 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
           return;
         }
 
-        const x = arr[r].value;
-        let i = p - 1;
-
+        // Line 2 of QuickSort: q = Partition(A, p, r)
         makeBarStep(steps, {
           op: 'compare',
           pseudoLine: 3,
+          cppLine: 16,
+          explanation: `p = ${p} < r = ${r}: call Partition(A, ${p}, ${r}).`,
+          watch: { p, r },
+          arr,
+          states: stateWith({ [r]: 'pivot' }),
+          pointers: [
+            { name: 'p', index: p, role: 'check' },
+            { name: 'r', index: r, role: 'pivot' },
+          ],
+          brackets: [{ start: p, end: r, label: `A[${p}..${r}]`, role: 'check' }],
+        });
+
+        const x = arr[r].value;
+        let i = p - 1;
+
+        // Partition lines 1-2: x = A[r], i = p - 1
+        makeBarStep(steps, {
+          op: 'compare',
+          pseudoLine: 9,
           cppLine: 3,
-          explanation: `Partition A[${p}..${r}] around pivot x = A[${r}] (${x}) with i = ${i}.`,
+          explanation: `Set pivot x = A[${r}] (${x}) and initialize i = p - 1 = ${i}.`,
           watch: { p, r, x, i },
           arr,
           states: stateWith({ [r]: 'pivot' }),
@@ -1210,12 +1261,13 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
         });
 
         for (let j = p; j <= r - 1; j++) {
+          // Partition line 4: if A[j] <= x
           makeBarStep(steps, {
             op: 'compare',
-            pseudoLine: 3,
-            cppLine: 3,
-            explanation: `Check A[${j}] (${arr[j].value}) <= x (${x}).`,
-            watch: { x, i, j, 'A[j]': arr[j].value },
+            pseudoLine: 11,
+            cppLine: 5,
+            explanation: `j = ${j}: check if A[${j}] (${arr[j].value}) <= x (${x}).`,
+            watch: { p, r, x, i, j, 'A[j]': arr[j].value },
             arr,
             states: stateWith({ [r]: 'pivot', [j]: 'compare' }),
             pointers: [
@@ -1223,17 +1275,26 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
               { name: 'j', index: j, role: 'check' },
               { name: 'x', index: r, role: 'pivot' },
             ],
+            brackets: getPartitionBrackets(p, i, j),
           });
 
           if (arr[j].value <= x) {
             i += 1;
             [arr[i], arr[j]] = [arr[j], arr[i]];
+            // Partition lines 5-6: i = i + 1; exchange A[i] with A[j]
             makeBarStep(steps, {
               op: 'swap',
-              pseudoLine: 3,
-              cppLine: 3,
-              explanation: `A[${j}] <= ${x}: increment i = ${i} and exchange A[${i}] with A[${j}].`,
-              watch: { x, i, j },
+              pseudoLine: 13,
+              cppLine: 7,
+              explanation: `A[${j}] <= ${x}: increment i to ${i} and exchange A[${i}] with A[${j}].`,
+              watch: {
+                p,
+                r,
+                x,
+                i,
+                j,
+                swapped: i === j ? `${arr[i].value} (self)` : `${arr[j].value} ↔ ${arr[i].value}`,
+              },
               arr,
               states: stateWith({ [r]: 'pivot', [i]: 'swap', [j]: 'swap' }),
               pointers: [
@@ -1241,6 +1302,7 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
                 { name: 'j', index: j, role: 'swap' },
                 { name: 'x', index: r, role: 'pivot' },
               ],
+              brackets: getPartitionBrackets(p, i, j + 1),
             });
           }
         }
@@ -1249,6 +1311,19 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
         if (q !== r) {
           [arr[q], arr[r]] = [arr[r], arr[q]];
         }
+
+        // Partition line 7: exchange A[i + 1] with A[r]
+        makeBarStep(steps, {
+          op: q !== r ? 'swap' : 'compare',
+          pseudoLine: 14,
+          cppLine: 10,
+          explanation: `Exchange A[i + 1] (A[${q}]) with pivot A[${r}] (${x}).`,
+          watch: { p, r, x, 'i+1': q },
+          arr,
+          states: stateWith(q !== r ? { [q]: 'swap', [r]: 'swap' } : { [q]: 'pivot' }),
+          pointers: [{ name: 'i+1', index: q, role: 'pivot' }],
+        });
+
         settled.add(q);
 
         const brackets = [];
@@ -1260,27 +1335,55 @@ export const SORTING_ALGORITHMS: AlgorithmDefinition[] = [
           brackets.push({ start: q + 1, end: r, label: '> x', role: 'swap' as const });
         }
 
+        // Partition line 8: return i + 1
         makeBarStep(steps, {
           op: 'settled',
-          pseudoLine: 4,
-          cppLine: 4,
-          explanation: `Place pivot ${x} at q = ${q}; recurse on QuickSort(${p}, ${q - 1}) and QuickSort(${q + 1}, ${r}).`,
-          watch: { x, q },
+          pseudoLine: 15,
+          cppLine: 11,
+          explanation: `Return pivot index q = ${q}; A[${q}] (${x}) is in its final sorted position.`,
+          watch: { p, r, x, q },
           arr,
           states: stateWith({}),
           pointers: [{ name: 'q', index: q, role: 'settled' }],
           brackets,
         });
 
-        qs(p, q - 1);
-        qs(q + 1, r);
+        if (p <= q - 1) {
+          // QuickSort line 3: QuickSort(A, p, q - 1)
+          makeBarStep(steps, {
+            op: 'compare',
+            pseudoLine: 4,
+            cppLine: 17,
+            explanation: `Recurse left subarray: QuickSort(A, ${p}, ${q - 1}).`,
+            watch: { p, 'q-1': q - 1 },
+            arr,
+            states: stateWith({}),
+            brackets: [{ start: p, end: q - 1, label: `QuickSort(${p}..${q - 1})`, role: 'check' }],
+          });
+          qs(p, q - 1);
+        }
+
+        if (q + 1 <= r) {
+          // QuickSort line 4: QuickSort(A, q + 1, r)
+          makeBarStep(steps, {
+            op: 'compare',
+            pseudoLine: 5,
+            cppLine: 18,
+            explanation: `Recurse right subarray: QuickSort(A, ${q + 1}, ${r}).`,
+            watch: { 'q+1': q + 1, r },
+            arr,
+            states: stateWith({}),
+            brackets: [{ start: q + 1, end: r, label: `QuickSort(${q + 1}..${r})`, role: 'check' }],
+          });
+          qs(q + 1, r);
+        }
       }
 
       qs(0, arr.length - 1);
       makeBarStep(steps, {
         op: 'done',
-        pseudoLine: 5,
-        cppLine: 6,
+        pseudoLine: 1,
+        cppLine: 20,
         explanation: 'Quick Sort finished: every pivot and subarray is sorted.',
         watch: { n: arr.length, status: 'sorted' },
         arr,
