@@ -51,17 +51,23 @@ export function Stage({
       className="flex flex-col justify-between overflow-hidden rounded-[20px] border border-[#1b1b1d] bg-[#070708]"
     >
       {/* Top header: Title + Source + Presets + Accessible Legend */}
-      <div className="flex flex-col gap-2 border-b border-[#1b1b1d] px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 border-b border-[#1b1b1d] px-3 py-2 sm:gap-3 sm:px-6 sm:py-3.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h1 className="font-display text-base font-semibold tracking-[-0.025em] text-[#ededed] sm:text-xl">
               {algorithm.name}
             </h1>
-            <span className="hidden font-mono text-xs text-[#8b8b93] sm:inline">{algorithm.sourceRef}</span>
+            <span className="hidden font-mono text-xs text-[#8b8b93] sm:inline">
+              {algorithm.sourceRef}
+            </span>
           </div>
 
           {algorithm.presets.length > 1 && (
-            <div role="group" aria-label="Example presets" className="flex flex-wrap gap-1.5">
+            <div
+              role="group"
+              aria-label="Example presets"
+              className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible"
+            >
               {algorithm.presets.map((preset) => {
                 const selected = preset.id === activePresetId;
                 return (
@@ -70,7 +76,7 @@ export function Stage({
                     type="button"
                     onClick={() => onSelectPreset(preset.id)}
                     aria-pressed={selected}
-                    className={`min-h-[44px] rounded-[12px] border px-3 py-1.5 font-mono text-xs font-medium transition-colors duration-150 active:scale-[0.97] ${
+                    className={`min-h-[44px] shrink-0 rounded-[12px] border px-3 py-1.5 font-mono text-xs font-medium transition-colors duration-150 active:scale-[0.97] ${
                       selected
                         ? 'border-[#ededed] bg-[#16161b] text-[#ededed]'
                         : 'border-[#1b1b1d] bg-[#0d0d10] text-[#a1a1aa] hover:border-[#2c2c31] hover:text-[#ededed]'
@@ -106,7 +112,7 @@ export function Stage({
       </div>
 
       {/* Center Canvas */}
-      <div className="flex min-h-[180px] flex-1 items-center justify-center px-2 py-3 sm:min-h-[230px] sm:px-6 sm:py-5">
+      <div className="flex min-h-[170px] flex-1 items-center justify-center px-2.5 py-2.5 sm:min-h-[230px] sm:px-6 sm:py-5">
         {renderDiagram()}
       </div>
 

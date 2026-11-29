@@ -48,7 +48,6 @@ describe('algo lab UI', () => {
 
   it('switches topics, algorithm chips, and Text / Pseudocode / C++ tabs cleanly', () => {
     render(<App />);
-    // Topics are on desktop nav (hidden class won't affect jsdom renders)
     fireEvent.click(screen.getByRole('button', { name: 'Linked Lists' }));
     // Array-Realised Traversal has plain-English PDF notes -> displays Text + C++ tabs
     expect(screen.getByRole('button', { name: 'Text' })).toBeTruthy();
@@ -74,6 +73,48 @@ describe('algo lab UI', () => {
     fireEvent.click(nextBtn);
     fireEvent.click(nextBtn);
     expect(screen.getByText(/Step 03/)).toBeTruthy();
+  });
+
+  it('expands and collapses full pseudocode with language tabs and watch variables in MobileCodeStrip', () => {
+    render(<App />);
+    const expandBtn = screen.getByRole('button', { name: 'Expand full code' });
+    expect(expandBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('group', { name: 'Mobile code language toggle' })).toBeNull();
+
+    fireEvent.click(expandBtn);
+    expect(screen.getByRole('button', { name: 'Collapse full code' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('group', { name: 'Mobile code language toggle' })).toBeTruthy();
+    expect(screen.getAllByRole('region', { name: 'Live variable watch' }).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse full code' }));
+    expect(screen.getByRole('button', { name: 'Expand full code' }).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('opens mobile hamburger drawer, expands another category without resetting state, and selects algorithm', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    expect(screen.getByText(/Step 02/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    const navDrawer = screen.getByRole('navigation', { name: 'Mobile algorithm navigation' });
+    expect(navDrawer).toBeTruthy();
+
+    // Expanding another topic in the drawer does not change current algorithm/step yet
+    const searchingBtn = Array.from(navDrawer.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Searching'),
+    );
+    expect(searchingBtn).toBeTruthy();
+    fireEvent.click(searchingBtn!);
+    expect(screen.getByText(/Step 02/)).toBeTruthy();
+
+    // Selecting Binary Search from Searching switches topic & resets to Step 01 and closes menu
+    const binaryBtn = Array.from(navDrawer.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Binary Search (Iterative)'),
+    );
+    expect(binaryBtn).toBeTruthy();
+    fireEvent.click(binaryBtn!);
+    expect(screen.getByRole('heading', { name: 'Binary Search (Iterative)' })).toBeTruthy();
+    expect(screen.getByText(/Step 01/)).toBeTruthy();
   });
 
   it('advances across multiple steps continuously when Auto play is enabled', () => {
